@@ -1,0 +1,57 @@
+---
+import Base from "../../layouts/Base.astro";
+import Amp from "../../components/Amp.astro";
+import Contact from "../../components/Contact.astro";
+import Crumbs from "../../components/Crumbs.astro";
+import Faq from "../../components/Faq.astro";
+import Cta from "../../components/Cta.astro";
+import { services, type Service } from "../../content/services";
+import { site } from "../../content/site";
+
+export const getStaticPaths = () => services.map((service) => ({ params: { slug: service.slug }, props: { service } }));
+const { service: s } = Astro.props as { service: Service };
+const name = s.name.join(" & ");
+const funds = s.slug === "mutual-funds";
+const message = `Hello, I have a question about ${name}.`;
+const firm = { "@id": site.url ? `${site.url}/#firm` : "#firm" };
+const schema = [
+  { "@type": "Service", name, description: s.description, provider: firm, areaServed: site.offices.map((o) => o.city) },
+  { "@type": "FAQPage", mainEntity: s.faqs.map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
+  ...(site.url ? [{ "@type": "BreadcrumbList", itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: `${site.url}/` },
+    { "@type": "ListItem", position: 2, name },
+  ] }] : []),
+];
+---
+<Base title={s.seoTitle} description={s.description} schema={schema}>
+  <div class="wrap page-head" data-shape={s.slug} data-place="0.5 0.2 0.9 0.9">
+    <Crumbs current={name} />
+    <div class="head-grid">
+    <div>
+    <h1><Amp name={s.name} /></h1>
+    <p class="lead">{s.intro}</p>
+    <Contact message={message} />
+    {funds && <p class="risk">Mutual fund investments are subject to market risks. Read all scheme related documents carefully.{site.arn && ` ${site.name}, AMFI-registered Mutual Fund Distributor, ${site.arn}.`}</p>}
+    </div>
+    <div class="stage"></div>
+    </div>
+  </div>
+  <div class="wrap covers" data-shape="wave" data-place="0.5 -0.35 1 0.4">
+    <section>
+      <h2>What we help with</h2>
+      <dl>{s.covers.map((c) => <div><dt>{c.title}</dt><dd>{c.text}</dd></div>)}</dl>
+    </section>
+    <section class="bring">
+      <h2>Have these ready</h2>
+      <ul>{s.bring.map((b) => <li>{b}</li>)}</ul>
+    </section>
+  </div>
+  <Faq items={s.faqs} />
+  <Cta title={s.slug === "tax-litigation" ? "Check the reply date, then call" : "Talk it through first"} text="Tell us what you are dealing with. We will explain what needs doing and what comes next." message={message} />
+  <section class="section">
+    <div class="wrap">
+      <h2>Other services</h2>
+      <div class="related">{services.filter((x) => x !== s).map((x) => <a href={`/services/${x.slug}/`}><Amp name={x.name} /></a>)}</div>
+    </div>
+  </section>
+</Base>

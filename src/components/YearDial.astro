@@ -1,0 +1,34 @@
+---
+import { dialPaths, yearView } from "../lib/due-dates";
+const { events } = yearView();
+const next = events[0];
+const ticks = dialPaths(events);
+---
+<figure class="stat" data-dial>
+  <div class="dial">
+    <svg viewBox="-250 -250 500 500" aria-hidden="true">
+      <path class="dial-days" d={ticks.days} data-days />
+      <path class="dial-due" d={ticks.due} data-due />
+    </svg>
+    <p class="big" data-left>{next.left}</p>
+  </div>
+  <figcaption>
+    <span data-unit>{next.left === 1 ? "day" : "days"}</span> until <b data-name>{next.name}</b><br /><span data-date>{next.date}</span>
+    <small>Each mark is a day in the year ahead. The long ones are due dates.</small>
+  </figcaption>
+</figure>
+
+<script>
+  import { dialPaths, yearView } from "../lib/due-dates";
+  // The page is built once, so count again from the day it is read.
+  const root = document.querySelector("[data-dial]")!;
+  const { events } = yearView();
+  const ticks = dialPaths(events);
+  const set = (key: string, text: string) => { root.querySelector(`[data-${key}]`)!.textContent = text; };
+  root.querySelector("[data-days]")!.setAttribute("d", ticks.days);
+  root.querySelector("[data-due]")!.setAttribute("d", ticks.due);
+  set("left", String(events[0].left));
+  set("unit", events[0].left === 1 ? "day" : "days");
+  set("name", events[0].name);
+  set("date", events[0].date);
+</script>

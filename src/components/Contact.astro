@@ -1,0 +1,17 @@
+---
+import { site, whatsappLink } from "../content/site";
+interface Props { message?: string; call?: boolean; whatsapp?: string }
+const { message = "Hello, I would like to speak to RAS & Co.", call = true, whatsapp = "WhatsApp us" } = Astro.props;
+---
+<div class="contact">
+  {call && (
+    <a class="orb" href={`tel:${site.phones[0].tel}`}>
+      <i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h2.6l1.5 4.2-2 1.5a12 12 0 0 0 6.1 6.1l1.5-2 4.2 1.5v2.6a2 2 0 0 1-2.2 2A16.6 16.6 0 0 1 4.6 5.700a2 2 0 0 1 2-2.200Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" /></svg></i>
+      <span>Call {site.phones[0].display}</span>
+    </a>
+  )}
+  <a class="orb chat" href={whatsappLink(message)}>
+    <i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.200-4.100A8.200 8.200 0 1 1 8.300 18.900L4 20Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" /><path d="M9 8.300c-.9 1-.6 2.700 1.200 4.600s3.600 2.300 4.700 1.400l-1.700-1.500-1 .6c-.9-.4-1.600-1.100-2-2l.6-1L9 8.300Z" fill="currentColor" /></svg></i>
+    <span>{whatsapp}</span>
+  </a>
+</div>

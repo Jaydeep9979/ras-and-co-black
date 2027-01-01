@@ -1,0 +1,12 @@
+---
+import Contact from "./Contact.astro";
+interface Props { title: string; text: string; message: string }
+const { title, text, message } = Astro.props;
+---
+<section class="cta">
+  <div class="wrap">
+    <h2>{title}</h2>
+    <p class="lead">{text}</p>
+    <Contact message={message} />
+  </div>
+</section>

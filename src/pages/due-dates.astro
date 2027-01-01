@@ -1,0 +1,30 @@
+---
+import Base from "../layouts/Base.astro";
+import Crumbs from "../components/Crumbs.astro";
+import Month from "../components/Month.astro";
+import Cta from "../components/Cta.astro";
+import { yearly } from "../lib/due-dates";
+---
+<Base
+  title="GST, TDS & Income Tax Due Dates | RAS & Co."
+  description="Tax due dates in one place: GSTR-1, GSTR-3B, TDS, advance tax, PF, ESI and income tax returns. From RAS & Co., Chartered Accountants in Surat, Navsari and Bardoli."
+>
+  <div class="wrap page-head" data-shape="ring" data-place="0.5 0.1 1 1">
+    <Crumbs current="Due dates" />
+    <h1>GST, TDS <span class="nowrap"><span class="amp">&amp;</span> income</span> tax due dates</h1>
+    <p class="lead">The regular dates for businesses and individuals. The government sometimes extends them, so check the official portal or ask us before relying on one.</p>
+  </div>
+  <div class="wrap" data-shape="wave" data-place="0.3 0.2 1.1 0.3"><Month /></div>
+  <div class="wrap section tables">
+    {yearly.map((block) => (
+      <section class="table-block">
+        <h2>{block.heading}</h2>
+        <table>
+          <thead><tr><th scope="col">Filing or payment</th><th scope="col">Due</th><th scope="col">Details</th></tr></thead>
+          <tbody>{block.rows.map(([name, due, note]) => <tr><th scope="row">{name}</th><td>{due}</td><td>{note}</td></tr>)}</tbody>
+        </table>
+      </section>
+    ))}
+  </div>
+  <Cta title="Not sure which dates apply to you?" text="Tell us what your business does and we will list the filings you need to make." message="Hello, which tax due dates apply to me?" />
+</Base>

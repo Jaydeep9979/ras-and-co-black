@@ -1,0 +1,5 @@
+---
+interface Props { name: readonly [string, string] }
+const { name } = Astro.props;
+---
+{name[0]} <span class="nowrap"><span class="amp">&amp;</span> {name[1].split(" ")[0]}</span>{name[1].includes(" ") && ` ${name[1].split(" ").slice(1).join(" ")}`}

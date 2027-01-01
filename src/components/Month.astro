@@ -1,0 +1,55 @@
+---
+import { monthView } from "../lib/due-dates";
+const view = monthView();
+---
+<section class="month" aria-labelledby="month-title" data-month>
+  <div class="month-head">
+    <h2 id="month-title">Tax due dates, <span data-title>{view.title}</span></h2>
+    <slot />
+  </div>
+  <div class="bars" aria-hidden="true">
+    {Array.from({ length: 31 }, (_, i) => {
+      const item = view.items.find((x) => x.day === i + 1);
+      return (
+        <span
+          class:list={["bar", { due: item, next: item?.next, today: view.today === i + 1 }]}
+          style={`--i:${i}`}
+          hidden={i >= view.days}
+        ><b>{i + 1}</b></span>
+      );
+    })}
+  </div>
+  <ol class="dues">
+    {view.items.map((item) => (
+      <li class:list={[{ next: item.next }]}>
+        <span class="day">{item.day}</span>
+        <span><b>{item.name}</b><small>{item.note}</small></span>
+        <span class="status">{item.status}</span>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<script>
+  import { monthView } from "../lib/due-dates";
+  // The page is built once, so refresh the dates for the day it is read.
+  const root = document.querySelector("[data-month]")!;
+  const view = monthView();
+  const set = (el: Element, selector: string, text: string) => { el.querySelector(selector)!.textContent = text; };
+  set(root, "[data-title]", view.title);
+  root.querySelectorAll<HTMLElement>(".bar").forEach((bar, i) => {
+    const item = view.items.find((x) => x.day === i + 1);
+    bar.classList.toggle("due", !!item);
+    bar.classList.toggle("next", !!item?.next);
+    bar.classList.toggle("today", view.today === i + 1);
+    bar.hidden = i >= view.days;
+  });
+  root.querySelectorAll(".dues li").forEach((li, i) => {
+    const item = view.items[i];
+    li.classList.toggle("next", item.next);
+    set(li, ".day", String(item.day));
+    set(li, "b", item.name);
+    set(li, "small", item.note);
+    set(li, ".status", item.status);
+  });
+</script>

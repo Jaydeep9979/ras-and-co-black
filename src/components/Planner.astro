@@ -1,0 +1,81 @@
+---
+const YEARS = 20;
+---
+<form class="planner" data-planner>
+  <p class="planner-label">Put in <b data-amount>₹5,000</b> a month for <b data-years>20 years</b></p>
+  <output class="sum" for="sip-amount sip-years" aria-live="off" data-sum>₹12,00,000</output>
+  <div class="chart" aria-hidden="true">
+    <div class="chart-bars" data-bars>{Array.from({ length: YEARS }, (_, i) => <i style={`--v:${(((i + 1) / YEARS) * 0.62).toFixed(3)}`}></i>)}</div>
+    <div class="chart-axis"><span>Year 1</span><span>Year 10</span><span>Year 20</span></div>
+  </div>
+  <label for="sip-amount">Every month</label>
+  <input id="sip-amount" type="range" min="500" max="50000" step="500" value="5000" />
+  <label for="sip-years">For how long</label>
+  <input id="sip-years" type="range" min="1" max={YEARS} value={YEARS} />
+  <p class="risk">This is only the money you put in. What it is worth later could be higher or lower.</p>
+</form>
+<script>
+  const form = document.querySelector<HTMLFormElement>("[data-planner]")!;
+  const [amount, years] = form.querySelectorAll("input");
+  const chart = form.querySelector<HTMLElement>("[data-bars]")!;
+  const bars = [...chart.children] as HTMLElement[];
+  const sum = form.querySelector<HTMLElement>("[data-sum]")!;
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+  const clamp = (v: number) => Math.max(0, Math.min(1, v));
+
+  // Scrolling grows the chart until the visitor moves a slider. After that, it is theirs.
+  let byHand = still.matches;
+  let goal = Number(years.value), shown = goal, level = 0, raf = 0;
+
+  function paint() {
+    const a = Number(amount.value);
+    const y = Math.max(1, Math.round(shown));
+    const text = y === 1 ? "1 year" : `${y} years`;
+    bars.forEach((bar, i) => {
+      bar.style.setProperty("--v", (((i + 1) / bars.length) * level * clamp(shown - i)).toFixed(4));
+      bar.classList.toggle("now", i === y - 1);
+    });
+    sum.textContent = rupees(a * Math.round(shown * 12));
+    form.querySelector("[data-amount]")!.textContent = rupees(a);
+    form.querySelector("[data-years]")!.textContent = text;
+    if (!byHand) years.value = String(y);
+    amount.setAttribute("aria-valuetext", rupees(a));
+    years.setAttribute("aria-valuetext", text);
+    amount.style.setProperty("--fill", `${((a - 500) / 49500) * 100}%`);
+    years.style.setProperty("--fill", `${((shown - 1) / 19) * 100}%`);
+  }
+  const levelGoal = () => 0.45 + 0.55 * Math.sqrt(Number(amount.value) / 50000);
+  function step() {
+    raf = 0;
+    const to = levelGoal();
+    shown += (goal - shown) * 0.16;
+    level += (to - level) * 0.2;
+    if (still.matches || Math.abs(goal - shown) < 0.02) shown = goal;
+    if (still.matches || Math.abs(to - level) < 0.003) level = to;
+    paint();
+    if (shown !== goal || level !== to) raf = requestAnimationFrame(step);
+  }
+  const run = () => { if (!raf) raf = requestAnimationFrame(step); };
+
+  function onScroll() {
+    if (byHand) return;
+    // Starts as the chart comes into view, and is complete a little above the middle of the screen
+    const box = chart.getBoundingClientRect();
+    const middle = box.top + box.height / 2;
+    const next = 1 + Math.round(clamp((innerHeight * 0.88 - middle) / (innerHeight * 0.5)) * 19);
+    if (next !== goal) { goal = next; run(); }
+  }
+  form.addEventListener("input", () => {
+    byHand = true;
+    sum.setAttribute("aria-live", "polite");
+    goal = Number(years.value);
+    run();
+  });
+  form.addEventListener("submit", (e) => e.preventDefault());
+  addEventListener("scroll", onScroll, { passive: true });
+  addEventListener("resize", onScroll);
+  level = levelGoal();
+  if (!byHand) { onScroll(); shown = goal; }
+  paint();
+</script>

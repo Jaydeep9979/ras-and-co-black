@@ -1,0 +1,109 @@
+---
+import "../styles/global.css";
+import { nav, site, whatsappLink } from "../content/site";
+import { services } from "../content/services";
+
+interface Props { title: string; description: string; schema?: object[]; noindex?: boolean }
+const { title, description, schema = [], noindex = false } = Astro.props;
+const abs = (path: string) => (site.url ? new URL(path, site.url).href : undefined);
+const canonical = abs(Astro.url.pathname);
+const business = {
+  "@type": "AccountingService",
+  "@id": site.url ? `${site.url}/#firm` : "#firm",
+  name: site.name,
+  description: "Chartered accountants serving Navsari, Bardoli and Surat.",
+  url: site.url ?? undefined,
+  telephone: site.phones.map((p) => p.tel),
+  email: site.email ?? undefined,
+  areaServed: site.offices.map((o) => ({ "@type": "City", name: o.city })),
+  address: site.offices.filter((o) => o.address).map((o) => ({
+    "@type": "PostalAddress", streetAddress: o.address, addressLocality: o.city, addressRegion: "Gujarat", addressCountry: "IN",
+  })),
+};
+const graph = JSON.stringify({ "@context": "https://schema.org", "@graph": [business, ...schema] }).replace(/</g, "\\u003c");
+const call = `tel:${site.phones[0].tel}`;
+const path = Astro.url.pathname;
+---
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {(noindex || !site.url) && <meta name="robots" content="noindex" />}
+    {canonical && !noindex && <link rel="canonical" href={canonical} />}
+    <link rel="preload" href="/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin />
+    <slot name="head" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#000000" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {site.url && <meta property="og:image" content={abs("/og.png")} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" is:inline set:html={graph} />
+  </head>
+  <body>
+    <canvas class="ribbon" aria-hidden="true" data-ribbon></canvas>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="header">
+      <div class="wrap">
+        <a class="brand" href="/" aria-label={`${site.name}, ${site.descriptor}, home`}>RAS<span>&amp;</span>Co.</a>
+        <nav class="nav" aria-label="Main">
+          {nav.map((n) => <a href={n.href} aria-current={path === n.href ? "page" : undefined}>{n.label}</a>)}
+        </nav>
+        <a class="call" href={call}>Call {site.phones[0].display}</a>
+        <details class="menu">
+          <summary aria-label="Menu"><i></i><i></i></summary>
+          <ul>{nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}</ul>
+        </details>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="footer">
+      <p class="wordmark" aria-hidden="true">RAS&amp;Co.</p>
+      <div class="wrap">
+        <div class="cols">
+          <div>
+            <p class="footer-name">{site.name}<br /><span>{site.descriptor}</span></p>
+            {site.frn && <p>Firm registration no. {site.frn}</p>}
+          </div>
+          <div><h2>Services</h2><ul>{services.map((s) => <li><a href={`/services/${s.slug}/`}>{s.name.join(" & ")}</a></li>)}</ul></div>
+          <div><h2>Where we work</h2><ul>{site.offices.map((o) => <li>{o.city}</li>)}</ul></div>
+          <div>
+            <h2>Contact</h2>
+            <ul>
+              {site.phones.map((p) => <li><a href={`tel:${p.tel}`}>{p.display}</a></li>)}
+              {site.email && <li><a href={`mailto:${site.email}`}>{site.email}</a></li>}
+              <li><a href="/due-dates/">Tax due dates</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="legal">
+          {site.arn && <p>{site.name}, AMFI-registered Mutual Fund Distributor, {site.arn}.</p>}
+          <p>Mutual fund investments are subject to market risks. Read all scheme related documents carefully.</p>
+          <p>The information on this website is general and is not professional advice for your situation. © {new Date().getFullYear()} {site.name}</p>
+          <button class="motion" type="button" data-motion hidden>Pause background motion</button>
+        </div>
+      </div>
+    </footer>
+    <nav class="callbar" aria-label="Quick contact">
+      <a href={call}>Call</a>
+      <a href={whatsappLink("Hello, I would like to speak to RAS & Co.")}>WhatsApp</a>
+    </nav>
+    <script>
+      import { startRibbon } from "../lib/ribbon";
+      const canvas = document.querySelector<HTMLCanvasElement>("[data-ribbon]")!;
+      requestAnimationFrame(() => setTimeout(() => startRibbon(canvas)));
+
+      const menu = document.querySelector<HTMLDetailsElement>(".menu")!;
+      menu.addEventListener("click", (e) => { if ((e.target as Element).closest("a")) menu.open = false; });
+      menu.addEventListener("keydown", (e) => { if (e.key === "Escape") { menu.open = false; menu.querySelector("summary")!.focus(); } });
+    </script>
+  </body>
+</html>

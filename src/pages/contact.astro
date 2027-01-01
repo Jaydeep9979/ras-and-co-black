@@ -1,0 +1,27 @@
+---
+import Base from "../layouts/Base.astro";
+import Contact from "../components/Contact.astro";
+import Crumbs from "../components/Crumbs.astro";
+import { site } from "../content/site";
+---
+<Base
+  title="Contact RAS & Co. | Navsari, Bardoli & Surat"
+  description="Call or WhatsApp RAS & Co., Chartered Accountants serving Navsari, Bardoli and Surat, about tax, GST, audit, startups or mutual funds."
+>
+  <div class="wrap page-head" data-shape="amp" data-place="0.52 0.05 1 1">
+    <Crumbs current="Contact" />
+    <h1>Call us, or send a message</h1>
+    <p class="lead">If you have a notice, keep it with you when you call. The reply date is the first thing we will ask for.</p>
+    <Contact call={false} whatsapp="Message us on WhatsApp" />
+  </div>
+  <div class="wrap"><ul class="phones">{site.phones.map((p) => <li><a href={`tel:${p.tel}`}>{p.display}</a></li>)}</ul></div>
+  <section class="section" data-shape="wave" data-place="0.3 -0.2 1.1 0.6">
+    <div class="wrap">
+      <h2>Where we work</h2>
+      <ul class="cities">
+        {site.offices.map((o) => <li><h3>{o.city}</h3><p class="muted">{o.address ?? "Call to arrange a meeting"}</p></li>)}
+      </ul>
+      {site.email && <p class="lead">Email <a href={`mailto:${site.email}`}>{site.email}</a></p>}
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,134 @@
+---
+import Base from "../layouts/Base.astro";
+import YearDial from "../components/YearDial.astro";
+import DueStrip from "../components/DueStrip.astro";
+import Contact from "../components/Contact.astro";
+import Planner from "../components/Planner.astro";
+import Faq from "../components/Faq.astro";
+import Cta from "../components/Cta.astro";
+import { homeFaqs, services } from "../content/services";
+import { site } from "../content/site";
+import { financialYear } from "../lib/due-dates";
+
+const reasons = [
+  ["Both sides of tax", "Income tax and GST are handled together, so your figures agree wherever they are reported."],
+  ["Support when a notice arrives", "We also handle tax litigation, so you do not have to start again with someone new."],
+  ["Audits that look at how you work", "Internal, management and process audits cover the way your business runs as well as its accounts."],
+  ["Close to your business", "We serve Navsari, Bardoli and Surat, and you can reach us directly by phone or WhatsApp."],
+];
+---
+<Base
+  title="Chartered Accountants in Navsari, Bardoli & Surat | RAS & Co."
+  description="RAS & Co. are Chartered Accountants serving Navsari, Bardoli and Surat with income tax, GST, audit, tax notices, startup advice and mutual funds."
+>
+  <section class="hero" data-shape="amp" data-place="0 0.08 1.12 1">
+    <div class="wrap">
+      <h1>Chartered accountants <span>in Navsari, Bardoli &amp; Surat</span></h1>
+      <Contact />
+    </div>
+    <p class="hero-note">Know what is due. <span class="dim">What it means, and what to do next.</span></p>
+  </section>
+
+  <section class="firm" data-shape="wave" data-place="0.5 -0.35 1 0.5">
+    <div class="wrap">
+      <div class="meta mono" aria-hidden="true">
+        <span>{site.name}<br />{site.descriptor}</span>
+        <span>Tax, audit and financial advice<br />for businesses, founders and families</span>
+        <span class="fy">FY <b data-fy>{financialYear()}</b></span>
+      </div>
+      <h2 class="statement">One firm, from the return <span class="dim">to the reply.</span></h2>
+      <div class="firm-art">
+        <p>Tax, audit and advice affect each other.<br /><br />Keeping them in one place means less to explain, and less that gets missed.</p>
+      </div>
+      <ul class="lines">
+        {site.offices.map((o) => <li><b>{o.city}</b><span class="mono" aria-hidden="true">{o.coords}</span></li>)}
+        <li><b>Gujarat</b><span>Call or send a message first, and we will arrange a meeting.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="reasons">
+    <div class="wrap">
+      <h2>What changes <span class="dim">when it is all in one place.</span></h2>
+      <dl>{reasons.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+    </div>
+  </section>
+
+  <section class="services" id="services">
+    <div class="interlude">
+      <h2>What brings you here?</h2>
+      <p>Find your situation. Each page explains what we do and what to have ready.</p>
+    </div>
+    <div class="stack" data-stack>
+      <ul class="wrap">
+        {services.map((s, i) => (
+          <li class:list={{ on: i === 0 }} data-service={s.slug}>
+            <a href={`/services/${s.slug}/`}><h3>{s.name.join(" & ")}</h3><span>{s.situation}</span></a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <DueStrip />
+
+  <section class="stats">
+    <div class="interlude"><h2>The year ahead,<br />counted in days</h2></div>
+    <div class="wrap">
+      <YearDial />
+      <figure class="stat">
+        <div class="venn">
+          <svg viewBox="-330 -250 660 500" aria-hidden="true"><circle cx="-110" r="218" /><circle cx="110" r="218" /><circle r="108" /></svg>
+          <p class="big" aria-hidden="true">&amp;</p>
+          <span class="venn-l">Income tax</span><span class="venn-r">GST</span>
+        </div>
+        <figcaption>Two returns, one business<small>We look at both together, so the turnover in one agrees with the other.</small></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="funds">
+    <div class="wrap">
+      <h2 class="statement small">Mutual funds &amp; SIPs, starting with your goal. <span class="dim">What is the money for? When will you need it? How much could it fall before you lose sleep?</span></h2>
+      <div class="funds-cols">
+        <div>
+          <p class="lead">We ask these questions before we talk about any fund.</p>
+          <a class="arrow" href="/services/mutual-funds/">See mutual fund services</a>
+          <p class="risk">Mutual fund investments are subject to market risks. Read all scheme related documents carefully.</p>
+        </div>
+        <Planner />
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="centre">From a photo of the notice<br />to a clear next step</h2>
+      <ol class="steps">
+        <li><h3>Tell us what is going on</h3><p>Call or send a message. A photo of the notice or a short description is enough.</p></li>
+        <li><h3>We look at the papers</h3><p>We tell you which documents matter, and check the dates first.</p></li>
+        <li><h3>You decide</h3><p>We explain what needs doing, by when, and what the work involves before it begins.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <Faq items={homeFaqs} title="Before you call" />
+  <Cta title="Have a date coming up?" text={`Speak to ${site.contactPerson}, Chartered Accountant, about what is due and what it needs.`} message="Hello, I have a question about a due date." />
+</Base>
+
+<script>
+  import { financialYear } from "../lib/due-dates";
+  document.querySelector("[data-fy]")!.textContent = financialYear();
+
+  // Shows the line for the service being pointed at, or on touch screens the one being read
+  const stack = document.querySelector<HTMLElement>("[data-stack]")!;
+  const items = [...stack.querySelectorAll<HTMLElement>("[data-service]")];
+  const show = (li: HTMLElement) => {
+    items.forEach((el) => el.classList.toggle("on", el === li));
+  };
+  items.forEach((li) => { li.addEventListener("pointerenter", () => show(li)); li.addEventListener("focusin", () => show(li)); });
+  if (matchMedia("(hover: none)").matches) {
+    const seen = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) show(e.target as HTMLElement); }), { rootMargin: "-45% 0px -45% 0px" });
+    items.forEach((li) => seen.observe(li));
+  }
+</script>

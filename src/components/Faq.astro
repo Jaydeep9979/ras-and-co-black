@@ -1,0 +1,13 @@
+---
+import type { Faq } from "../content/services";
+interface Props { items: Faq[]; title?: string; follows?: boolean }
+const { items, title = "Common questions", follows = false } = Astro.props;
+---
+<section class:list={["section", { follows }]}>
+  <div class="wrap faq">
+    <h2>{title}</h2>
+    <div>
+      {items.map(({ q, a }) => <details><summary>{q}</summary><p>{a}</p></details>)}
+    </div>
+  </div>
+</section>

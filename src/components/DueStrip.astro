@@ -1,0 +1,25 @@
+---
+import { yearView } from "../lib/due-dates";
+const events = yearView().events.slice(0, 9);
+---
+<section class="strip" aria-labelledby="strip-title">
+  <h2 id="strip-title" class="sr">What is due next</h2>
+  <ol data-strip tabindex="0" aria-label="Upcoming due dates">
+    {events.map((e) => (
+      <li>
+        <span class="mono" data-date>{e.date}</span>
+        <b data-name>{e.name}</b>
+        <span class="strip-status" data-status>{e.status}</span>
+      </li>
+    ))}
+  </ol>
+  <p class="wrap"><a class="arrow" href="/due-dates/">All due dates</a></p>
+</section>
+
+<script>
+  import { yearView } from "../lib/due-dates";
+  const { events } = yearView();
+  document.querySelectorAll("[data-strip] li").forEach((li, i) => {
+    for (const key of ["date", "name", "status"] as const) li.querySelector(`[data-${key}]`)!.textContent = events[i][key];
+  });
+</script>
