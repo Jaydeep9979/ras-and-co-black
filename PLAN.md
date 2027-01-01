@@ -3,7 +3,7 @@
 A second design for the site in `../ras-and-co`. Same pages and service text, new look.
 
 ## Reference
-Look and pacing follow titangatequity.com: pure black, very large light type, blue-lit 3D forms, small mono labels, dotted lines, a tick dial and a white footer. None of their images, logo or wording is used.
+Look and pacing follow titangatequity.com: pure black, very large light type, blue-lit 3D forms, small mono labels, dotted lines, and a tick dial. Their footer is white; ours stays dark. None of their images, logo or wording is used.
 
 ## How it was adapted
 | In the reference | Here |

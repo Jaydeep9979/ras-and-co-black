@@ -285,16 +285,17 @@ td:last-child { color: var(--dim); }
 .cities li { border-left: 1px solid #39405a; padding: 0 1rem 4rem 1.25rem; }
 
 /* Footer: the page turns white */
-.footer { position: relative; z-index: 21; background: var(--white); color: #3d4250; padding-bottom: 3rem; font-size: 1.0625rem; font-weight: 400; overflow: hidden; }
-.wordmark { font-size: 27.5vw; font-weight: 500; line-height: 0.72; letter-spacing: -0.065em; color: var(--black); white-space: nowrap; margin: -0.015em 0 0 -0.02em; padding-bottom: 0.14em; user-select: none; }
+/* The ribbon melts into the footer's black */
+.footer { position: relative; background: linear-gradient(transparent, var(--black) 16rem); color: var(--soft); padding-bottom: 3rem; font-size: 1.0625rem; overflow: hidden; }
+/* The firm's name in the same blue metal, lit from above */
+.wordmark { font-size: 27.5vw; font-weight: 500; line-height: 0.72; letter-spacing: -0.065em; white-space: nowrap; margin-left: -0.02em; padding-block: 0.06em 0.14em; user-select: none; color: transparent; background: linear-gradient(100deg, transparent 30%, rgb(214 224 255 / 0.5) 44%, transparent 58%), linear-gradient(180deg, #a9bcff 4%, #4668e8 30%, #1b2f86 62%, #070c22 92%); background-clip: text; }
 .footer .cols { display: grid; grid-template-columns: 1.7fr 1.3fr 1fr 1fr; gap: 2.5rem 3rem; padding-top: 2rem; }
-.footer-name { font-size: clamp(1.9rem, 3vw, 2.75rem); font-weight: 300; line-height: 1.05; letter-spacing: -0.04em; color: var(--black); }
-.footer-name span { color: #6b7080; }
-.footer h2 { font-size: 1.0625rem; font-weight: 500; letter-spacing: 0; line-height: 1.4; margin-bottom: 0.5rem; color: var(--black); }
-.footer li a { display: inline-block; padding-block: 0.25rem; text-decoration: none; }
-.footer li a:hover { color: var(--black); text-decoration: underline; }
-.footer :focus-visible { outline-color: #2b4bd8; }
-.legal { margin-top: 3.5rem; padding-top: 1.5rem; border-top: 1px solid #d5d8e0; display: grid; gap: 0.6rem; font-size: 1rem; }
+.footer-name { font-size: clamp(1.9rem, 3vw, 2.75rem); font-weight: 300; line-height: 1.05; letter-spacing: -0.04em; color: var(--white); }
+.footer-name span { color: var(--dim); }
+.footer h2 { font-size: 1.0625rem; font-weight: 500; letter-spacing: 0; line-height: 1.4; margin-bottom: 0.5rem; color: var(--white); }
+.footer li a { display: inline-block; padding-block: 0.25rem; text-decoration: none; transition: color 0.2s; }
+.footer li a:hover, .motion:hover { color: var(--blue); }
+.legal { margin-top: 3.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); display: grid; gap: 0.6rem; font-size: 1rem; color: var(--dim); }
 
 .motion { justify-self: start; padding: 0.4rem 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 0.25em; cursor: pointer; }
 
