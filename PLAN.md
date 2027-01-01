@@ -19,6 +19,7 @@ No performance figures are shown, because none have been supplied.
 ## Build
 - Astro, fully static, no UI framework, no third-party scripts.
 - The ribbon is live 3D in plain WebGL (`src/lib/ribbon-draw.ts`, run in a worker by `ribbon.ts`), no library and no image files. Put `data-shape` and `data-place="x y size light"` on any section to move it there.
+- At the top of a page the ribbon fills the empty `data-stage` element, so it never sits behind text there.
 - It follows the mouse and scrolling on the landing area only and stays calm below it. It rests when the tab is hidden, stays still for people who ask for less motion, and can be paused in the footer.
 - No boxes: no framed cards, and buttons are rounded glass (`src/components/Contact.astro`).
 - Type: Outfit, with JetBrains Mono for small labels.

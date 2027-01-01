@@ -2,9 +2,10 @@
 import Base from "../layouts/Base.astro";
 ---
 <Base title="Page not found | RAS & Co." description="This page does not exist." noindex>
-  <div class="wrap page-head" data-shape="amp" data-place="0.5 0 1 1">
+  <div class="wrap page-head aside" data-shape="amp">
+    <div class="stage" data-stage aria-hidden="true"></div>
     <h1>This page does not exist</h1>
     <p class="lead">The address may be mistyped, or the page may have moved.</p>
-    <div class="actions"><a class="btn" href="/">Go to the home page</a><a class="btn quiet" href="/#services">See services</a></div>
+    <p class="ways"><a class="arrow" href="/">Go to the home page</a><a class="arrow" href="/#services">See services</a></p>
   </div>
 </Base>

@@ -12,6 +12,15 @@ export function startRibbon(canvas: HTMLCanvasElement) {
     // The section that covers the middle of the screen
     let el = sections[0];
     for (const s of sections) if (s.getBoundingClientRect().top < innerHeight * 0.55) el = s;
+    // At the top of a page the ribbon fills the space kept free for it, and scrolls away with it
+    const stage = el.querySelector("[data-stage]")?.getBoundingClientRect();
+    if (stage?.width) return {
+      shape: el.dataset.shape!, light: 1, calm: 0, inStage: true,
+      x: ((stage.left + stage.width / 2) / innerWidth) * 2 - 1,
+      y: 1 - ((stage.top + scrollY + stage.height / 2) / canvas.clientHeight) * 2,
+      // Height and width each shape needs, with room to turn. The ring is wide, the rest are tall
+      size: Math.min(stage.height / 3.15, stage.width / (el.dataset.shape === "ring" ? 3.6 : 2.7)) / canvas.clientHeight,
+    };
     const [x = 0, y = 0, size = 1, light = 1] = (el.dataset.place ?? "").split(" ").map(Number);
     return { shape: el.dataset.shape!, x, y, size, light, calm: el === sections[0] ? 0 : 1 };
   }
@@ -56,6 +65,7 @@ export function startRibbon(canvas: HTMLCanvasElement) {
     import("./ribbon-draw").then(({ createRibbon }) => { send = createRibbon(canvas, page, ready) ?? send; });
   }
 
+  document.fonts.ready.then(update);
   new ResizeObserver(() => send({ ...state(), ...box() })).observe(canvas);
   addEventListener("scroll", update, { passive: true });
   document.addEventListener("visibilitychange", update);

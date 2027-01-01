@@ -24,7 +24,7 @@ const schema = [
 ];
 ---
 <Base title={s.seoTitle} description={s.description} schema={schema}>
-  <div class="wrap page-head" data-shape={s.slug} data-place="0.5 0.2 0.9 0.9">
+  <div class="wrap page-head" data-shape={s.slug}>
     <Crumbs current={name} />
     <div class="head-grid">
     <div>
@@ -33,7 +33,7 @@ const schema = [
     <Contact message={message} />
     {funds && <p class="risk">Mutual fund investments are subject to market risks. Read all scheme related documents carefully.{site.arn && ` ${site.name}, AMFI-registered Mutual Fund Distributor, ${site.arn}.`}</p>}
     </div>
-    <div class="stage"></div>
+    <div class="stage" data-stage aria-hidden="true"></div>
     </div>
   </div>
   <div class="wrap covers" data-shape="wave" data-place="0.5 -0.35 1 0.4">

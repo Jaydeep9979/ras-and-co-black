@@ -66,7 +66,7 @@ float l=dot(pow(c,vec3(2.2)),vec3(.2126,.7152,.0722))+1e-5,top=mix(.062,1.,smoot
 float g=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233))+time)*43758.5453);c+=(g-.5)*.022*min(1.,light*2.)*smoothstep(0.,.1,c.b);
 gl_FragColor=vec4(c,1.);}`;
 
-export type Scene = { shape: string; x: number; y: number; size: number; light: number; /** 0 on the landing area, 1 below it, where the ribbon should barely move */ calm: number };
+export type Scene = { shape: string; x: number; y: number; size: number; light: number; /** 0 on the landing area, 1 below it, where the ribbon should barely move */ calm: number; /** x, y and size describe a space on the page, and are used exactly */ inStage?: boolean };
 /** What the page is doing. `play` is false when the motion is paused or not wanted. */
 export type Page = { scene: Scene; w: number; h: number; ratio: number; scroll: number; mx: number; my: number; play: boolean; visible: boolean };
 
@@ -109,7 +109,7 @@ export function createRibbon(canvas: HTMLCanvasElement | OffscreenCanvas, page: 
   });
 
   const lines = Object.fromEntries(Object.entries(shapes).map(([name, shape]) => [name, Array.from({ length: N }, (_, i) => shape.at(i / (N - 1)))]));
-  let raf = 0, last = 0, time = 0, w = 1, h = 1, turn = 0, scrolled = page.scroll;
+  let started = false, raf = 0, last = 0, time = 0, w = 1, h = 1, turn = 0, scrolled = page.scroll;
   const mouse = { x: 0, y: 0 };
   const first = page.scene;
   const line = lines[first.shape].map((p) => [...p] as V3);
@@ -157,9 +157,16 @@ export function createRibbon(canvas: HTMLCanvasElement | OffscreenCanvas, page: 
     const goal = lines[name];
     for (let i = 0; i < N; i++) for (let c = 0; c < 3; c++) line[i][c] += (goal[i][c] - line[i][c]) * k;
     for (const key of ["a", "b"] as const) now[key] += (shape[key] - now[key]) * k;
-    for (const key of ["x", "y", "size"] as const) now[key] += (scene[key] - now[key]) * k;
+    const narrow = w < h, vy = 1.75, vx = (vy * w) / h;
+    const goalAt = scene.inStage
+      ? { x: scene.x * vx, y: scene.y * vy, size: scene.size * vy * 2, light: scene.light }
+      : narrow
+        ? { x: scene.x * vx * 0.35, y: (scene.y + 0.18) * vy, size: scene.size * max(0.62, min(1, vx * 0.95)), light: min(scene.light, 0.84) }
+        : { x: scene.x * vx, y: scene.y * vy, size: scene.size, light: scene.light };
+    for (const key of ["x", "y", "size"] as const) now[key] += (goalAt[key] - now[key]) * (started ? k : 1);
+    started = true;
     // Dims quickly, brightens slowly
-    now.light += (scene.light - now.light) * (scene.light < now.light ? min(1, k * 3) : k);
+    now.light += (goalAt.light - now.light) * (goalAt.light < now.light ? min(1, k * 3) : k);
     now.closed += ((shape.closed ?? 0) - now.closed) * k;
     shape.tilt.forEach((v, i) => { now.tilt[i] += (v - now.tilt[i]) * k; });
     mouse.x += (page.mx - mouse.x) * min(1, dt * 3);
@@ -175,18 +182,16 @@ export function createRibbon(canvas: HTMLCanvasElement | OffscreenCanvas, page: 
     const ay = now.tilt[1] + sin(time * 0.23) * 0.42 * swing + mouse.x * 0.38 * lively + turn;
     const az = now.tilt[2] + sin(time * 0.19) * 0.08 * swing;
     const [cx, sx, cy, sy, cz, sz] = [cos(ax), sin(ax), cos(ay), sin(ay), cos(az), sin(az)];
-    const narrow = w < h;
-    const vy = 1.75, vx = (vy * w) / h;
     gl!.viewport(0, 0, canvas.width, canvas.height);
     gl!.clearColor(0, 0, 0, 0);
     gl!.clear(gl!.COLOR_BUFFER_BIT | gl!.DEPTH_BUFFER_BIT);
     gl!.uniformMatrix3fv(u.R, false, [cz * cy, sz * cy, -sy, cz * sy * sx - sz * cx, sz * sy * sx + cz * cx, cy * sx, cz * sy * cx + sz * sx, sz * sy * cx - cz * sx, cy * cx]);
-    gl!.uniform3f(u.at, now.x * vx * (narrow ? 0.35 : 1), (now.y + (narrow ? 0.18 : 0)) * vy, 0);
+    const scrolledAway = (min(page.scroll, h * 1.2) / h) * 2 * vy * lively;
+    gl!.uniform3f(u.at, now.x, now.y + scrolledAway, 0);
     gl!.uniform2f(u.view, vx, vy);
-    gl!.uniform1f(u.s, now.size * (narrow ? max(0.62, min(1, vx * 0.95)) : 1));
+    gl!.uniform1f(u.s, now.size);
     gl!.uniform1f(u.time, time);
-    // On phones text always sits over the ribbon, so only the "&" keeps its full shine
-    gl!.uniform1f(u.light, narrow && name !== "amp" ? min(now.light, 0.84) : now.light);
+    gl!.uniform1f(u.light, now.light);
     gl!.uniform2f(u.mouse, mouse.x * lively, -mouse.y * lively);
     gl!.drawElements(gl!.TRIANGLES, index.length, gl!.UNSIGNED_SHORT, 0);
   }
